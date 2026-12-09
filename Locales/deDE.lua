@@ -1376,6 +1376,7 @@ L["Reshii Wraps Upgrade"] = "Reshiiwickel Aufwertung"
 L["Resize world map."] = "Ändert die Größe der Weltkarte."
 L["Reskin Icon"] = "Esetzt Symbol"
 L["Reskin the instance difficulty in text style."] = "Ersetzt die Instanzschwierigkeit im Textstil."
+L["RestedXP Guides"] = true
 L["Reveal"] = "Aufdecken"
 L["Reverse Order"] = "Umgekehrte Reihenfolge"
 L["Reverse the direction of adding buttons."] = "Kehrt die Richtung des Hinzufügens von Schaltflächen um."

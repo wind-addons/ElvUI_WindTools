@@ -1376,6 +1376,7 @@ L["Reshii Wraps Upgrade"] = "雷什裹布升级"
 L["Resize world map."] = "调整世界地图大小."
 L["Reskin Icon"] = "美化图标"
 L["Reskin the instance difficulty in text style."] = "重新美化副本难度为文字风格."
+L["RestedXP Guides"] = true
 L["Reveal"] = "去除迷雾"
 L["Reverse Order"] = "反向排序"
 L["Reverse the direction of adding buttons."] = "反转添加按钮时的方向."

@@ -27,6 +27,7 @@
 	<Script file='RaiderIO.lua' />
 	<Script file='RareScanner.lua' />
 	<Script file='Rematch.lua' />
+	<Script file='RXPGuides.lua' />
 	<Script file='SilverDragon.lua' />
 	<Script file='SimpleAddonManager.lua' />
 	<Script file='Simulationcraft.lua' />

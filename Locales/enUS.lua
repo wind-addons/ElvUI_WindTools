@@ -1376,6 +1376,7 @@ L["Reshii Wraps Upgrade"] = true
 L["Resize world map."] = true
 L["Reskin Icon"] = true
 L["Reskin the instance difficulty in text style."] = true
+L["RestedXP Guides"] = true
 L["Reveal"] = true
 L["Reverse Order"] = true
 L["Reverse the direction of adding buttons."] = true

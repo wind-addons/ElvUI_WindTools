@@ -2842,6 +2842,12 @@ options.addons = {
 			addonName = "Rematch",
 			addonskinsKey = "Rematch",
 		},
+		rxpGuides = {
+			order = 10,
+			type = "toggle",
+			name = L["RestedXP Guides"],
+			addonName = "RXPGuides",
+		},
 		silverDragon = {
 			order = 10,
 			type = "toggle",

@@ -699,6 +699,7 @@ V.skins = {
 		raiderIO = true,
 		rareScanner = true,
 		rematch = true,
+		rxpGuides = true,
 		silverDragon = true,
 		simpleAddonManager = true,
 		simulationcraft = true,

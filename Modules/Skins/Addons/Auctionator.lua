@@ -304,6 +304,8 @@ local function bottomTabButtons(frame)
 
 		previousTab = tabButton
 	end
+
+	auctionHouseFrame.windLastBottomTab = previousTab
 end
 
 local function sellingTabPricesContainer(frame)

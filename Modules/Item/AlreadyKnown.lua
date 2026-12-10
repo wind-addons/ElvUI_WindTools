@@ -294,6 +294,16 @@ function AK:GuildBank(frame)
 	end
 end
 
+-- The item cell of an auction house row. Blizzard's browse list puts it second (after the price),
+-- but other addons can add their own columns in front, so look for the cell with the item icon.
+local function GetItemCell(cells)
+	for _, cell in ipairs(cells) do
+		if cell.Icon and cell.IconBorder then
+			return cell
+		end
+	end
+end
+
 function AK:AuctionHouse(frame)
 	if not self.db.enable then
 		return
@@ -302,7 +312,7 @@ function AK:AuctionHouse(frame)
 	for i = 1, frame.ScrollTarget:GetNumChildren() do
 		local child = select(i, frame.ScrollTarget:GetChildren())
 		if child.cells then
-			local button = child.cells[2]
+			local button = GetItemCell(child.cells)
 			local itemKey = button and button.rowData and button.rowData.itemKey
 			if itemKey and itemKey.itemID then
 				local itemLink

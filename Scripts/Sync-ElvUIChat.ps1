@@ -9,6 +9,9 @@
     sync with ElvUI. This script extracts the forked regions, applies the WindTools transforms,
     and writes them into marked blocks in Modules/Social/ChatText.lua.
 
+    CT:AddMessage and CT:InstallCopyLineAddMessage live outside those blocks. The copy arrow
+    for prints depends on them. Do not move that wrapper into an elvui-sync region.
+
 .EXAMPLE
     .\Scripts\Sync-ElvUIChat.ps1
     .\Scripts\Sync-ElvUIChat.ps1 -WhatIf
@@ -499,6 +502,10 @@ else {
         throw "ChatText.lua has no elvui-sync markers and no '-- stylua: ignore start/end' block to replace"
     }
     $updated = $updated.Remove($styluaMatch.Index, $styluaMatch.Length).Insert($styluaMatch.Index, $syncedBlock.TrimEnd("`n"))
+}
+
+if ($updated -notmatch 'function CT:AddMessage\(' -or $updated -notmatch 'function CT:InstallCopyLineAddMessage\(') {
+    throw "Sync would drop CT:AddMessage. Keep the copy-line wrapper outside the elvui-sync regions."
 }
 
 if ($updated -eq $chatTextLf) {

@@ -1274,6 +1274,41 @@ end
 -- [[/elvui-sync:MessageFormatter]]
 -- stylua: ignore end
 
+-- ElvUI paints |Hcpl:| only when a chat line id is passed in. Prints have no id, so keep the text on a wtlink.
+-- This stays outside the elvui-sync regions so Sync-ElvUIChat.ps1 cannot overwrite it.
+local copyLineStore = {}
+local copyLineSerial = 0
+
+function CT:AddMessage(message, infoR, infoG, infoB, infoID, accessID, typeID, event, eventArgs, msgFormatter, chatLineID, isHistory, historyTime)
+	local body = CH:AddMessageEdits(self, message, chatLineID, isHistory, historyTime)
+	if CH.db.copyChatLines and not E:IsSecretValue(message) and message and message ~= "" and not strfind(body, "|Hcpl:", 1, true) then
+		copyLineSerial = copyLineSerial + 1
+		copyLineStore[copyLineSerial] = message
+		body = format("|Hwtlink:copyline:%d|h%s|h %s", copyLineSerial, E:TextureString(E.Media.Textures.ArrowRight, ":14"), body)
+	end
+	self.OldAddMessage(self, body, infoR, infoG, infoB, infoID, accessID, typeID, event, eventArgs, msgFormatter)
+end
+
+function CT:InstallCopyLineAddMessage()
+	if not initRecord.CopyLineAddMessage then
+		CH.AddMessage = CT.AddMessage
+		W:RegisterLinkOperation("copyline", function(copyLineIndex)
+			local storedText = copyLineStore[tonumber(copyLineIndex)]
+			if storedText then
+				CH:SetChatEditBoxMessage(storedText)
+			end
+		end)
+		initRecord.CopyLineAddMessage = true
+	end
+
+	for _, frameName in ipairs(_G.CHAT_FRAMES) do
+		local frame = _G[frameName]
+		if frame and frame.OldAddMessage then
+			frame.AddMessage = CT.AddMessage
+		end
+	end
+end
+
 function CT:EditBoxHeader_SetText(header, text, skip)
 	if not self.db.enable or not self.db.trimEditBoxHeader or not text or skip then
 		return
@@ -1325,31 +1360,8 @@ function CT:ToggleReplacement()
 		end
 	end
 
-	-- ChatFrame_AddMessage
-	if self.db.enable and self.db.removeBrackets then
-		if not initRecord.ChatFrame_AddMessage then
-			for _, frameName in ipairs(_G.CHAT_FRAMES) do
-				local frame = _G[frameName]
-				local id = frame:GetID()
-				if id ~= 2 and frame.OldAddMessage then
-					frame.AddMessage = CH.AddMessage
-				end
-			end
-
-			initRecord.ChatFrame_AddMessage = true
-		end
-	else
-		if initRecord.ChatFrame_AddMessage then
-			for _, frameName in ipairs(_G.CHAT_FRAMES) do
-				local frame = _G[frameName]
-				local id = frame:GetID()
-				if id ~= 2 and frame.OldAddMessage then
-					frame.AddMessage = CH.AddMessage
-				end
-			end
-			initRecord.ChatFrame_AddMessage = false
-		end
-	end
+	-- Every chat frame print goes through ElvUI's edits, then a copy arrow when the event has no line id.
+	CT:InstallCopyLineAddMessage()
 
 	-- ChatFrame_MessageEventHandler
 	-- CheckLFGRoles

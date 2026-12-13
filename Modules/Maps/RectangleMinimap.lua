@@ -147,6 +147,12 @@ function RM:ChangeShape()
 		return
 	end
 
+	if M.db.circle then
+		Minimap.backdrop:Hide()
+		M:SetMinimapMask(false)
+		return
+	end
+
 	local holder = M.MapHolder
 	local panel = _G.MinimapPanel
 

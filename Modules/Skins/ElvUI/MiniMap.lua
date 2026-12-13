@@ -16,4 +16,6 @@ end)
 function S:ElvUI_MiniMap()
 	self:CreateBackdropShadow(_G.Minimap)
 	self:CreateShadow(_G.MinimapRightClickMenu)
+
+	_G.MinimapCompassTexture:Kill()
 end

@@ -2,8 +2,15 @@ local W, F, E, L = unpack((select(2, ...))) ---@type WindTools, Functions, ElvUI
 local S = W.Modules.Skins ---@type Skins
 
 local _G = _G
+local format = format
 local pairs = pairs
 local hooksecurefunc = hooksecurefunc
+
+local CreateFrame = CreateFrame
+local GetBuildInfo = GetBuildInfo
+
+local INFO_BAR_HEIGHT = 22
+local INFO_BAR_GAP = 5
 
 local data = S:AddCallbackForAddon("BugSack", nil, S:CreateAddonCheck("bugSack"))
 
@@ -162,6 +169,49 @@ local function SkinOptions(optionsFrame)
 	end
 end
 
+local function GetVersionText()
+	local _, elvVersion = E:ParseVersionString("ElvUI")
+	local gameVersion, gameBuild = GetBuildInfo()
+	local classColor = E:ClassColor(E.myclass)
+	local classColorHex = E:RGBToHex(classColor.r, classColor.g, classColor.b, "|cff")
+
+	return format(
+		"%sElvUI:|r %s    %sWindTools:|r %s    %sWoW:|r %s (%s)",
+		classColorHex,
+		elvVersion,
+		classColorHex,
+		W.DisplayVersion,
+		classColorHex,
+		gameVersion,
+		gameBuild
+	)
+end
+
+-- The title bar is full, so the versions sit in their own bar above the window.
+local function CreateInfoBar(bugSackFrame)
+	if not bugSackFrame or bugSackFrame.__windInfoBar then
+		return
+	end
+
+	local infoBar = CreateFrame("Frame", nil, bugSackFrame)
+	infoBar:SetHeight(INFO_BAR_HEIGHT)
+	infoBar:SetPoint("BOTTOMLEFT", bugSackFrame, "TOPLEFT", 0, INFO_BAR_GAP)
+	infoBar:SetPoint("BOTTOMRIGHT", bugSackFrame, "TOPRIGHT", 0, INFO_BAR_GAP)
+	infoBar:SetTemplate("Transparent")
+	S:CreateShadow(infoBar)
+
+	local text = infoBar:CreateFontString(nil, "OVERLAY")
+	text:FontTemplate(nil, 12)
+	text:SetPoint("CENTER")
+	text:SetText(GetVersionText())
+	infoBar.Text = text
+
+	-- Keep the bar on screen when the sack is dragged to the top edge.
+	bugSackFrame:SetClampRectInsets(0, 0, INFO_BAR_HEIGHT + INFO_BAR_GAP, 0)
+
+	bugSackFrame.__windInfoBar = infoBar
+end
+
 function data:OpenSack() -- self is BugSack, not data
 	local bugSackFrame = _G.BugSackFrame
 	if not bugSackFrame or bugSackFrame.__windSkin then
@@ -226,6 +276,8 @@ function data:OpenSack() -- self is BugSack, not data
 			end
 		end
 	end
+
+	CreateInfoBar(bugSackFrame)
 
 	bugSackFrame.__windSkin = true
 end

@@ -29,18 +29,23 @@ W.Changelog[426] = {
 	IMPROVEMENT = {
 		["zhCN"] = {
 			"[美化外观] 更新了 Auctionator 皮肤以适配当前版本. 搜索结果列表、出售物品、购买对话框、标签和设置面板会重新套用皮肤.",
+			"[美化外观] 更新 BugSack 皮肤. 高亮按钮、标题栏搜索框和发送对话框会套用皮肤, 发送按钮使用信封图标.",
 		},
 		["zhTW"] = {
 			"[美化外觀] 更新了 Auctionator 皮膚以適配當前版本. 搜尋結果列表、出售物品、購買對話框、標籤和設定面板會重新套用皮膚.",
+			"[美化外觀] 更新 BugSack 外觀. 醒目提示按鈕、標題列搜尋框和傳送對話框會套用外觀, 傳送按鈕使用信封圖示.",
 		},
 		["enUS"] = {
 			"[Skins] Updated the Auctionator skin for the current Auctionator. Result lists, the selling item, buy dialogs, tabs, and the options panels are skinned again.",
+			"[Skins] Updated the BugSack skin. The Highlight button, title search box, and send dialog are skinned, and the send button uses the mail icon.",
 		},
 		["koKR"] = {
 			"[스킨] 현재 Auctionator에 맞게 스킨을 업데이트했습니다. 결과 목록, 판매 아이템, 구매 대화상자, 탭, 설정 패널에 스킨이 다시 적용됩니다.",
+			"[스킨] BugSack 스킨을 업데이트했습니다. 강조 버튼, 제목 표시줄 검색창, 보내기 대화상자에 스킨을 적용하고, 보내기 버튼은 우편 아이콘을 사용합니다.",
 		},
 		["ruRU"] = {
 			"[Скины] Скин Auctionator обновлён под текущую версию. Списки результатов, предмет продажи, окна покупки, вкладки и панели настроек снова получают скин.",
+			"[Скины] Скин BugSack обновлён. Кнопка выделения, поле поиска в заголовке и окно отправки получают скин, а кнопка отправки использует значок почты.",
 		},
 	},
 }

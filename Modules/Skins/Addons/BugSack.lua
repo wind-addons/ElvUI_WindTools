@@ -21,6 +21,15 @@ local function SkinTitle(parent)
 	for _, child in pairs({ parent:GetChildren() }) do
 		if child:IsObjectType("EditBox") and child ~= _G.BugSackScrollText then
 			S:Proxy("HandleEditBox", child)
+			for _, textureKey in pairs({ "Left", "Middle", "Right" }) do
+				local texture = child[textureKey]
+				if texture and not texture.__windHidden then
+					texture.__windHidden = true
+					texture:Hide()
+					texture:SetAlpha(0)
+					hooksecurefunc(texture, "Show", texture.Hide)
+				end
+			end
 		elseif child:IsObjectType("Button") and not child:GetName() and not child:GetNormalTexture() then
 			-- Session title is an unnamed button with no normal texture. Named sack buttons and the close button stay untouched.
 			local fontString = child:GetFontString()
@@ -102,6 +111,43 @@ local function SkinBugSackTab(tab)
 	FitBugSackTab(tab)
 end
 
+local function PopupTitle(frame)
+	-- Named portrait frames such as StoreFrame keep a forbidden title string.
+	if not F.CanAccessWidget(frame) or frame:GetName() or not frame.GetTitleText then
+		return
+	end
+
+	local titleText = frame:GetTitleText()
+	if not F.CanAccessWidget(titleText) then
+		return
+	end
+
+	local title = titleText:GetText()
+	if E:NotSecretValue(title) and type(title) == "string" then
+		return title
+	end
+end
+
+local function SkinSendPopup()
+	for _, popup in pairs({ _G.UIParent:GetChildren() }) do
+		if popup ~= _G.BugSackFrame and not popup.__windSkin and PopupTitle(popup) == "BugSack" then
+			S:Proxy("HandlePortraitFrame", popup)
+			S:CreateShadow(popup)
+
+			SkinTitle(popup)
+			SkinTitle(popup.TitleContainer)
+
+			for _, popupChild in pairs({ popup:GetChildren() }) do
+				if popupChild ~= popup.CloseButton and popupChild:IsObjectType("Button") then
+					S:Proxy("HandleButton", popupChild, nil, nil, nil, true)
+				end
+			end
+
+			popup.__windSkin = true
+		end
+	end
+end
+
 local function SkinOptions(optionsFrame)
 	for _, child in pairs({ optionsFrame:GetChildren() }) do
 		if child:IsObjectType("CheckButton") then
@@ -142,11 +188,22 @@ function data:OpenSack() -- self is BugSack, not data
 	for _, button in pairs({
 		_G.BugSackPrevButton,
 		_G.BugSackNextButton,
-		_G.BugSackSendButton,
+		_G.BugSackHighlightButton,
 		_G.BugSackWipeButton,
 	}) do
 		if button then
 			S:Proxy("HandleButton", button, nil, nil, nil, true)
+		end
+	end
+
+	local sendButton = _G.BugSackSendButton
+	if sendButton then
+		sendButton:StripTextures()
+		sendButton:SetNormalTexture(E.Media.MailIcons.Mail2)
+
+		if not sendButton.__windSendHook then
+			sendButton.__windSendHook = true
+			sendButton:HookScript("OnClick", SkinSendPopup)
 		end
 	end
 

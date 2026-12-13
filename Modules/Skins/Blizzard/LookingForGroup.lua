@@ -14,7 +14,7 @@ function S:LookingForGroupFrames()
 		_G.LFGDungeonReadyDialog,
 		_G.LFGDungeonReadyStatus,
 		_G.LFDRoleCheckPopup,
-		_G.ReadyCheckFrame,
+		_G.ReadyCheckListenerFrame ,
 		_G.QueueStatusFrame,
 		_G.LFDReadyCheckPopup,
 		_G.LFGListInviteDialog,

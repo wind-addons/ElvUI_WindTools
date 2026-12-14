@@ -94,11 +94,23 @@ function WS:OverrideUpdateCheckBoxTexture(checkBox)
 			F.InternalizeMethod(checked, "SetTexture", true)
 		end
 		F.CallMethod(checked, "SetTexture", LSM:Fetch("statusbar", db.texture) or E.media.normTex)
+
+		-- Skins calling HandleCheckBox with noReplaceTextures (e.g. LFG activity check buttons)
+		-- keep Blizzard's anchors, so the bar texture would fill the whole (oversized) button
+		if checkBox.backdrop then
+			checked:SetInside(checkBox.backdrop)
+		end
 	end
 
 	local disabled = checkBox.GetDisabledTexture and checkBox:GetDisabledTexture()
-	if disabled and not self:IsHooked(disabled, "SetTexture") then
-		self:RawHook(disabled, "SetTexture", "CheckBoxCheckedTexture_SetTexture", true)
+	if disabled then
+		if not self:IsHooked(disabled, "SetTexture") then
+			self:RawHook(disabled, "SetTexture", "CheckBoxCheckedTexture_SetTexture", true)
+		end
+
+		if checkBox.backdrop then
+			disabled:SetInside(checkBox.backdrop)
+		end
 	end
 end
 

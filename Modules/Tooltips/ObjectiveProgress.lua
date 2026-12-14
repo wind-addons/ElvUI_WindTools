@@ -18,7 +18,7 @@ local Enum_TooltipDataType_Unit = Enum.TooltipDataType.Unit
 local accuracy
 
 local function AddObjectiveProgress(tt, data)
-	if not tt or not tt == _G.GameTooltip and not tt.NumLines or tt:NumLines() == 0 then
+	if not tt or (tt ~= _G.GameTooltip and not tt.NumLines) or tt:NumLines() == 0 then
 		return
 	end
 

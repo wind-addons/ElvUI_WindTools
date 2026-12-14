@@ -6,6 +6,7 @@ local strbyte = strbyte
 local strfind = strfind
 local strlen = strlen
 local strsub = strsub
+local tconcat = table.concat
 local tinsert = tinsert
 local type = type
 local unpack = unpack
@@ -128,7 +129,7 @@ function F.Strings.Replace(s, mapping)
 	local pos = 1
 	local bytes = strlen(s)
 	local charbytes
-	local newstr = ""
+	local replacedParts = {}
 
 	while pos <= bytes do
 		charbytes = F.Strings.CharBytes(s, pos)
@@ -138,12 +139,12 @@ function F.Strings.Replace(s, mapping)
 		end
 		local c = strsub(s, pos, pos + charbytes - 1)
 
-		newstr = newstr .. (mapping[c] or c)
+		replacedParts[#replacedParts + 1] = mapping[c] or c
 
 		pos = pos + charbytes
 	end
 
-	return newstr
+	return tconcat(replacedParts)
 end
 
 ---Split string by delimiter

@@ -33,15 +33,15 @@ function DI:AddKeySupport(dialog)
 		local msg = dialog.Text:GetText()
 		local msgTable = { strsplit("\n\n", msg) }
 
-		msg = ""
+		local messageParts = {}
 
 		for k, v in pairs(msgTable) do
 			if (v ~= "") and (not strmatch(v, DELETE_ITEM_CONFIRM_STRING)) then
-				msg = msg .. v .. "\n\n"
+				messageParts[#messageParts + 1] = v .. "\n\n"
 			end
 		end
 
-		msg = msg .. L["Press the |cffffd200Delete|r key as confirmation."]
+		msg = table.concat(messageParts) .. L["Press the |cffffd200Delete|r key as confirmation."]
 		dialog.Text:SetText(msg)
 	end
 

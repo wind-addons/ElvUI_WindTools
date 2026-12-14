@@ -125,7 +125,7 @@ function MB:OnButtonSetShown(button, shown)
 end
 
 function MB:HandleLibDBIconButton(button, name)
-	if not strsub(name, 1, strlen("LibDBIcon")) == "LibDBIcon" then
+	if strsub(name, 1, strlen("LibDBIcon")) ~= "LibDBIcon" then
 		return true
 	end
 

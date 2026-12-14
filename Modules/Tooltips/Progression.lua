@@ -347,7 +347,7 @@ function T:Progression(tt, unit, guid)
 	end
 
 	local level = UnitLevel(unit)
-	if not level or not level == MAX_PLAYER_LEVEL then
+	if not level or level ~= MAX_PLAYER_LEVEL then
 		return
 	end
 

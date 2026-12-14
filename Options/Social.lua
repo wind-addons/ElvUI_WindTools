@@ -920,12 +920,11 @@ do
 	SampleStrings.BLIZZARD = icons
 
 	for _, pack in ipairs({ "FFXIV", "PHILMOD", "HEXAGON", "SUNUI", "LYNUI", "ELVUI_OLD", "DEFAULT" }) do
-		icons = ""
-
-		icons = icons .. E:TextureString(W.Media.RoleIcons[pack].TANK, ":16:16") .. " "
-		icons = icons .. E:TextureString(W.Media.RoleIcons[pack].HEALER, ":16:16") .. " "
-		icons = icons .. E:TextureString(W.Media.RoleIcons[pack].DAMAGER, ":16:16")
-		SampleStrings[pack] = icons
+		SampleStrings[pack] = table.concat({
+			E:TextureString(W.Media.RoleIcons[pack].TANK, ":16:16"),
+			E:TextureString(W.Media.RoleIcons[pack].HEALER, ":16:16"),
+			E:TextureString(W.Media.RoleIcons[pack].DAMAGER, ":16:16"),
+		}, " ")
 	end
 end
 

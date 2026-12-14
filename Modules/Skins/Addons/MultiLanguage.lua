@@ -26,7 +26,7 @@ local function reskinTooltip(tt)
 
 		local args = { ... }
 
-		if #args ~= 3 or not args[1] == "TOPLEFT" or not args[3] then
+		if #args ~= 3 or args[1] ~= "TOPLEFT" or not args[3] then
 			return
 		end
 

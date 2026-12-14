@@ -695,6 +695,14 @@ local function renderChangeLogLine(line)
 	return line
 end
 
+local function renderChangeLogSection(lines)
+	local lineParts = {}
+	for index, line in ipairs(lines) do
+		lineParts[#lineParts + 1] = format("%02d", index) .. ". " .. renderChangeLogLine(line) .. "\n"
+	end
+	return tconcat(lineParts) .. "\n"
+end
+
 for version, data in pairs(W.Changelog) do
 	local versionString = format("%d.%02d", version / 100, mod(version, 100))
 	local changelogVer = tonumber(versionString)
@@ -742,11 +750,7 @@ for version, data in pairs(W.Changelog) do
 			order = 4,
 			type = "description",
 			name = function()
-				local text = ""
-				for index, line in ipairs(importantPart) do
-					text = text .. format("%02d", index) .. ". " .. renderChangeLogLine(line) .. "\n"
-				end
-				return text .. "\n"
+				return renderChangeLogSection(importantPart)
 			end,
 			fontSize = "medium",
 		}
@@ -763,11 +767,7 @@ for version, data in pairs(W.Changelog) do
 			order = 6,
 			type = "description",
 			name = function()
-				local text = ""
-				for index, line in ipairs(newPart) do
-					text = text .. format("%02d", index) .. ". " .. renderChangeLogLine(line) .. "\n"
-				end
-				return text .. "\n"
+				return renderChangeLogSection(newPart)
 			end,
 			fontSize = "medium",
 		}
@@ -784,11 +784,7 @@ for version, data in pairs(W.Changelog) do
 			order = 8,
 			type = "description",
 			name = function()
-				local text = ""
-				for index, line in ipairs(improvementPart) do
-					text = text .. format("%02d", index) .. ". " .. renderChangeLogLine(line) .. "\n"
-				end
-				return text .. "\n"
+				return renderChangeLogSection(improvementPart)
 			end,
 			fontSize = "medium",
 		}

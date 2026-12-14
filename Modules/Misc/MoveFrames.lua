@@ -48,7 +48,7 @@ local BlizzardFrames = {
 	"QuickKeybindFrame",
 	"RaidBrowserFrame",
 	"RaidParentFrame",
-	"ReadyCheckFrame",
+	"ReadyCheckListenerFrame",
 	"RecruitAFriendRecruitmentFrame",
 	"RecruitAFriendRewardsFrame",
 	"ReportCheatingDialog",

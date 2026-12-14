@@ -2,7 +2,15 @@ local W, F, E, L = unpack((select(2, ...))) ---@type WindTools, Functions, ElvUI
 local S = W.Modules.Skins ---@type Skins
 
 local _G = _G
+local hooksecurefunc = hooksecurefunc
 local pairs = pairs
+local UnitIsUnit = UnitIsUnit
+
+local function HideReadyCheckFrameForInitiator(initiator)
+	if initiator and UnitIsUnit("player", initiator) then
+		_G.ReadyCheckFrame:Hide()
+	end
+end
 
 if not E.Forever then
 	S:AddCallback("LookingForGroupFrames", "lfg", "lookingForGroup")
@@ -14,7 +22,7 @@ function S:LookingForGroupFrames()
 		_G.LFGDungeonReadyDialog,
 		_G.LFGDungeonReadyStatus,
 		_G.LFDRoleCheckPopup,
-		_G.ReadyCheckListenerFrame ,
+		_G.ReadyCheckListenerFrame,
 		_G.QueueStatusFrame,
 		_G.LFDReadyCheckPopup,
 		_G.LFGListInviteDialog,
@@ -24,6 +32,9 @@ function S:LookingForGroupFrames()
 	for _, frame in pairs(frames) do
 		self:CreateShadow(frame)
 	end
+
+	-- ShowReadyCheck leaves the empty parent shown when you start the check.
+	hooksecurefunc("ShowReadyCheck", HideReadyCheckFrameForInitiator)
 
 	for i = 1, 4 do
 		self:ReskinTab(_G["PVEFrameTab" .. i])

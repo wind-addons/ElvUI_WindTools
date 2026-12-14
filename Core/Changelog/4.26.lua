@@ -44,6 +44,7 @@ W.Changelog[426] = {
 			"[矩形小地图] ElvUI 小地图为圆形时, 不再套用矩形遮罩和方形背景. 关闭旋转后不会再出现方形背景.",
 			"[美化外观] 小地图皮肤会移除暴雪边框, 圆形小地图在开启或关闭旋转时都保持无边框.",
 			"[联系人] 在 WoW 永恒版中, 联系人鼠标提示不再显示服务器一行, 因为该版本的角色没有服务器.",
+			"[美化外观] 准备确认的阴影跟随对话框. 自己发起准备确认时会隐藏空白框架, 避免挡住其他插件的按钮.",
 		},
 		["zhTW"] = {
 			"[美化外觀] 更新了 Auctionator 皮膚以適配當前版本. 搜尋結果列表、出售物品、購買對話框、標籤和設定面板會重新套用皮膚.",
@@ -52,6 +53,7 @@ W.Changelog[426] = {
 			"[矩形小地圖] ElvUI 小地圖為圓形時, 不再套用矩形遮罩和方形背景. 關閉旋轉後不會再出現方形背景.",
 			"[美化外觀] 小地圖外觀會移除暴雪邊框, 圓形小地圖在開啟或關閉旋轉時都保持無邊框.",
 			"[聯絡人] 在 WoW 永恆版中, 聯絡人滑鼠提示不再顯示伺服器一行, 因為該版本的角色沒有伺服器.",
+			"[美化外觀] 準備確認的陰影跟隨對話框. 自己發起準備確認時會隱藏空白框架, 避免擋住其他插件的按鈕.",
 		},
 		["enUS"] = {
 			"[Skins] Updated the Auctionator skin for the current Auctionator. Result lists, the selling item, buy dialogs, tabs, and the options panels are skinned again.",
@@ -60,6 +62,7 @@ W.Changelog[426] = {
 			"[Rectangle Minimap] While the ElvUI minimap is a circle, the rectangle mask and square backdrop are no longer applied. Turning rotate off no longer brings the square backdrop back.",
 			"[Skins] The minimap skin removes the Blizzard frame so a circular minimap stays bare with rotate on or off.",
 			"[Contacts] The Realm line is no longer shown in the contact tooltip on WoW Forever, where characters have no realm.",
+			"[Skins] The ready check shadow follows the dialog. Starting a ready check hides the empty frame so it does not cover buttons from other addons.",
 		},
 		["koKR"] = {
 			"[스킨] 현재 Auctionator에 맞게 스킨을 업데이트했습니다. 결과 목록, 판매 아이템, 구매 대화상자, 탭, 설정 패널에 스킨이 다시 적용됩니다.",
@@ -68,6 +71,7 @@ W.Changelog[426] = {
 			"[미니맵 비율 조정] ElvUI 미니맵이 원형일 때는 직사각형 마스크와 사각형 배경을 적용하지 않습니다. 회전을 꺼도 사각형 배경이 다시 나타나지 않습니다.",
 			"[스킨] 미니맵 스킨이 블리자드 테두리를 제거하여, 원형 미니맵이 회전을 켜거나 꺼도 테두리 없이 유지됩니다.",
 			"[우편 연락처] WoW 포에버에서는 캐릭터에 서버가 없으므로 연락처 툴팁에 서버명 줄을 더 이상 표시하지 않습니다.",
+			"[스킨] 전투 준비 확인 그림자가 대화상자를 따라갑니다. 직접 전투 준비를 시작하면 빈 프레임을 숨겨 다른 애드온 버튼을 가리지 않습니다.",
 		},
 		["ruRU"] = {
 			"[Скины] Скин Auctionator обновлён под текущую версию. Списки результатов, предмет продажи, окна покупки, вкладки и панели настроек снова получают скин.",
@@ -76,6 +80,7 @@ W.Changelog[426] = {
 			"[Прямоугольная миникарта] Пока миникарта ElvUI круглая, прямоугольная маска и квадратный фон больше не применяются. Выключение вращения больше не возвращает квадратный фон.",
 			"[Скины] Скин миникарты убирает рамку Blizzard, поэтому круглая миникарта остаётся без рамки и при включённом, и при выключенном вращении.",
 			"[Контакты] В WoW Forever строка игрового мира больше не отображается в подсказке контакта, так как у персонажей там нет игрового мира.",
+			"[Скины] Тень проверки готовности следует за окном. При запуске проверки пустая рамка скрывается и больше не перекрывает кнопки других аддонов.",
 		},
 	},
 }

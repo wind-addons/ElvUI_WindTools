@@ -37537,6 +37537,11 @@ read_globals = {
 			"GetInterfaceArtFiles",
 		},
 	},
+	C_Intl = {
+		fields = {
+			"CompareStrings",
+		},
+	},
 	C_InvasionInfo = {
 		fields = {
 			"AreInvasionsAvailable",
@@ -43129,6 +43134,15 @@ read_globals = {
 					"ItemQualityEpic",
 					"ItemQualityLegendary",
 					"ItemQualityRare",
+				},
+			},
+			CollationStrength = {
+				fields = {
+					"Primary",
+					"Secondary",
+					"Tertiary",
+					"Quaternary",
+					"Identical",
 				},
 			},
 			CombatAudioAlertCastState = {

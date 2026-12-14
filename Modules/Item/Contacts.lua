@@ -8,6 +8,7 @@ local C = W.Utilities.Color
 local _G = _G
 local floor = floor
 local format = format
+local ipairs = ipairs
 local pairs = pairs
 local select = select
 local sort = sort
@@ -30,10 +31,13 @@ local C_AddOns_IsAddOnLoaded = C_AddOns.IsAddOnLoaded
 local C_BattleNet_GetFriendAccountInfo = C_BattleNet.GetFriendAccountInfo
 local C_BattleNet_GetFriendGameAccountInfo = C_BattleNet.GetFriendGameAccountInfo
 local C_BattleNet_GetFriendNumGameAccounts = C_BattleNet.GetFriendNumGameAccounts
+local C_Intl_CompareStrings = C_Intl.CompareStrings
 local C_FriendList_GetFriendInfoByIndex = C_FriendList.GetFriendInfoByIndex
 local C_FriendList_GetNumOnlineFriends = C_FriendList.GetNumOnlineFriends
 local C_PlayerInfo_ShouldDisplaySurname = C_PlayerInfo and C_PlayerInfo.ShouldDisplaySurname
 
+local CollationStrengthPrimary = Enum.CollationStrength.Primary
+local CollationStrengthTertiary = Enum.CollationStrength.Tertiary
 local Constants = Constants
 local LOCALIZED_CLASS_NAMES_FEMALE = LOCALIZED_CLASS_NAMES_FEMALE
 local LOCALIZED_CLASS_NAMES_MALE = LOCALIZED_CLASS_NAMES_MALE
@@ -107,6 +111,90 @@ local function GetDisplayName(fullName)
 	end
 
 	return fullName
+end
+
+---Locale aware text comparison (C_Intl collation), returns a number below, equal to or above zero.
+---@param leftText string
+---@param rightText string
+---@param strength number Enum.CollationStrength value
+---@return number
+local function CompareText(leftText, rightText, strength)
+	-- C_Intl.CompareStrings is documented as MayReturnNothing
+	return C_Intl_CompareStrings(leftText, rightText, strength) or 0
+end
+
+---Split a WoW Forever character name into first name and surname with Blizzard's NameUtil.
+---@param fullName string?
+---@return string firstName
+---@return string surname Empty string when the name has no surname
+local function GetNameParts(fullName)
+	if not fullName then
+		return "", ""
+	end
+
+	if E.Forever and _G.NameUtil then
+		local firstName, surname = _G.NameUtil.SplitPlayerNameIntoParts(fullName)
+		if firstName then
+			return firstName, surname or ""
+		end
+	end
+
+	return fullName, ""
+end
+
+---Get the primary sort text of a contact for the given sort mode.
+---@param contact ContactData
+---@param sortMode string
+---@return string
+local function GetPrimarySortText(contact, sortMode)
+	local firstName, surname = GetNameParts(contact.name)
+
+	if sortMode == "LASTNAME" then
+		return surname ~= "" and surname or firstName
+	elseif sortMode == "CLASS" then
+		return contact.class and (LOCALIZED_CLASS_NAMES_MALE[contact.class] or contact.class) or ""
+	elseif sortMode == "REALM" then
+		return contact.realm or ""
+	elseif sortMode == "FACTION" then
+		return contact.faction or ""
+	end
+
+	return firstName
+end
+
+---Compare two contacts by each sort mode in order, then first name, surname and realm as tie breakers.
+---@param sortModes string[] Sort modes in priority order, for example { "LASTNAME", "CLASS", "FACTION" }
+---@return fun(contactA: ContactData, contactB: ContactData): boolean
+local function GetContactComparator(sortModes)
+	return function(contactA, contactB)
+		local result
+
+		for _, sortMode in ipairs(sortModes) do
+			result = CompareText(
+				GetPrimarySortText(contactA, sortMode),
+				GetPrimarySortText(contactB, sortMode),
+				CollationStrengthPrimary
+			)
+			if result ~= 0 then
+				return result < 0
+			end
+		end
+
+		local firstNameA, surnameA = GetNameParts(contactA.name)
+		local firstNameB, surnameB = GetNameParts(contactB.name)
+
+		result = CompareText(firstNameA, firstNameB, CollationStrengthTertiary)
+		if result ~= 0 then
+			return result < 0
+		end
+
+		result = CompareText(surnameA, surnameB, CollationStrengthTertiary)
+		if result ~= 0 then
+			return result < 0
+		end
+
+		return CompareText(contactA.realm or "", contactB.realm or "", CollationStrengthTertiary) < 0
+	end
 end
 
 local function SetButtonTexture(button, texture, r, g, b)
@@ -449,7 +537,11 @@ function CT:SetButtonTooltip(button)
 	local displayName = GetDisplayName(button.name) or ""
 	GameTooltip:SetText(displayName)
 	GameTooltip:AddDoubleLine(L["Name"], displayName, 1, 1, 1, GetClassColor(button.class))
-	GameTooltip:AddDoubleLine(L["Realm"], button.realm or "", 1, 1, 1, unpack(E.media.rgbvaluecolor))
+
+	-- WoW Forever / regional unique names have no realm in the character name
+	if not (E.Forever or RegionalUniqueNamesEnabled()) then
+		GameTooltip:AddDoubleLine(L["Realm"], button.realm or "", 1, 1, 1, unpack(E.media.rgbvaluecolor))
+	end
 
 	if button.BNName then
 		GameTooltip:AddDoubleLine(L["Battle.net Tag"], button.BNName, 1, 1, 1, 1, 1, 1)
@@ -575,6 +667,45 @@ function CT:UpdateAltsTable()
 	end
 end
 
+---Get the selected sort modes in priority order. Empty when the primary sort mode is "DEFAULT".
+---"NONE" and repeated sort modes in the secondary / tertiary levels are skipped.
+---@return string[]
+function CT:GetSortModes()
+	local sortModes = {}
+	local primarySortMode = self.db.sortMode or "DEFAULT"
+
+	if primarySortMode == "DEFAULT" then
+		return sortModes
+	end
+
+	local alreadyUsed = {}
+	for _, sortMode in ipairs({ primarySortMode, self.db.sortModeSecondary, self.db.sortModeTertiary }) do
+		if sortMode and sortMode ~= "NONE" and sortMode ~= "DEFAULT" and not alreadyUsed[sortMode] then
+			alreadyUsed[sortMode] = true
+			tinsert(sortModes, sortMode)
+		end
+	end
+
+	return sortModes
+end
+
+---Sort the current data by the selected sort modes.
+---@param sortByNameWhenDefault boolean? Keep a name sort when the sort mode is "DEFAULT" (favorites)
+function CT:SortData(sortByNameWhenDefault)
+	local sortModes = self:GetSortModes()
+
+	if #sortModes == 0 then
+		if sortByNameWhenDefault then
+			sort(data, function(a, b)
+				return a.name < b.name
+			end)
+		end
+		return
+	end
+
+	sort(data, GetContactComparator(sortModes))
+end
+
 function CT:BuildAltsData()
 	data = {}
 	local playerFullName = GetPlayerFullName()
@@ -592,6 +723,37 @@ function CT:BuildAltsData()
 				end
 			end
 		end
+	end
+
+	self:SortData()
+end
+
+---Add a Battle.net friend's WoW character of the same project and faction to the data.
+---@param accountInfo BNetAccountInfo
+---@param gameAccountInfo BNetGameAccountInfo
+---@param tempKey table<string, boolean> Characters already added as WoW friends
+local function AddBattleNetContact(accountInfo, gameAccountInfo, tempKey)
+	if
+		gameAccountInfo.clientProgram ~= "WoW"
+		or gameAccountInfo.wowProjectID ~= WOW_PROJECT_ID
+		or not gameAccountInfo.factionName
+		or gameAccountInfo.factionName ~= E.myfaction
+		or not gameAccountInfo.characterName
+	then
+		return
+	end
+
+	-- WoW Forever game accounts have no realmName
+	local realm = gameAccountInfo.realmName or E.myrealm
+
+	if not tempKey[gameAccountInfo.characterName .. "-" .. realm] then
+		tinsert(data, {
+			name = gameAccountInfo.characterName,
+			realm = realm,
+			class = GetNonLocalizedClass(gameAccountInfo.className),
+			BNName = accountInfo.accountName,
+			dType = "bnfriend",
+		})
 	end
 end
 
@@ -624,40 +786,15 @@ function CT:BuildFriendsData()
 			if numGameAccounts and numGameAccounts > 0 then
 				for j = 1, numGameAccounts do
 					local gameAccountInfo = C_BattleNet_GetFriendGameAccountInfo(i, j) --[[@as BNetGameAccountInfo]]
-					if
-						gameAccountInfo.clientProgram
-						and gameAccountInfo.clientProgram == "WoW"
-						and gameAccountInfo.wowProjectID == WOW_PROJECT_ID
-						and gameAccountInfo.factionName
-						and gameAccountInfo.factionName == E.myfaction
-						and not tempKey[gameAccountInfo.characterName .. "-" .. gameAccountInfo.realmName]
-					then
-						tinsert(data, {
-							name = gameAccountInfo.characterName,
-							realm = gameAccountInfo.realmName,
-							class = GetNonLocalizedClass(gameAccountInfo.className),
-							BNName = accountInfo.accountName,
-							dType = "bnfriend",
-						})
-					end
+					AddBattleNetContact(accountInfo, gameAccountInfo, tempKey)
 				end
-			elseif
-				accountInfo.gameAccountInfo.clientProgram == "WoW"
-				and accountInfo.gameAccountInfo.wowProjectID == WOW_PROJECT_ID
-				and accountInfo.gameAccountInfo.factionName
-				and accountInfo.gameAccountInfo.factionName == E.myfaction
-				and not tempKey[accountInfo.gameAccountInfo.characterName .. "-" .. accountInfo.gameAccountInfo.realmName]
-			then
-				tinsert(data, {
-					name = accountInfo.gameAccountInfo.characterName,
-					realm = accountInfo.gameAccountInfo.realmName,
-					class = GetNonLocalizedClass(accountInfo.gameAccountInfo.className),
-					BNName = accountInfo.accountName,
-					dType = "bnfriend",
-				})
+			else
+				AddBattleNetContact(accountInfo, accountInfo.gameAccountInfo, tempKey)
 			end
 		end
 	end
+
+	self:SortData()
 end
 
 function CT:BuildGuildData()
@@ -667,13 +804,31 @@ function CT:BuildGuildData()
 		return
 	end
 
+	-- Name and class are only stored on the row when sorting needs them; UpdatePage reads fresh info from memberIndex
+	local needsMemberInfo = (self.db.sortMode or "DEFAULT") ~= "DEFAULT"
+
 	local totalMembers = GetNumGuildMembers()
 	for i = 1, totalMembers do
-		tinsert(data, {
+		local contact = {
 			memberIndex = i,
 			dType = "guild",
-		})
+		}
+
+		if needsMemberInfo then
+			local fullName, _, _, _, _, _, _, _, _, _, className = GetGuildRosterInfo(i)
+			if fullName then
+				local name, realm = F.Strings.Split(fullName, "-")
+				contact.name = name
+				contact.realm = realm or E.myrealm
+				contact.class = className
+				contact.faction = E.myfaction
+			end
+		end
+
+		tinsert(data, contact)
 	end
+
+	self:SortData()
 end
 
 function CT:BuildFavoriteData()
@@ -688,9 +843,7 @@ function CT:BuildFavoriteData()
 		})
 	end
 
-	sort(data, function(a, b)
-		return a.name < b.name
-	end)
+	self:SortData(true)
 end
 
 function CT:ChangeCategory(type)
@@ -709,6 +862,7 @@ function CT:ChangeCategory(type)
 		return
 	end
 
+	self.currentCategory = type
 	currentPageIndex = 1
 	self:UpdatePage(1)
 end
@@ -749,6 +903,11 @@ function CT:ProfileUpdate()
 		self:Initialize()
 		self.frame:Show()
 		self.toggleButton:Show()
+
+		-- Rebuild the list so a changed sort mode applies immediately
+		if self.currentCategory then
+			self:ChangeCategory(self.currentCategory)
+		end
 	else
 		if self.initialized then
 			self.frame:Hide()

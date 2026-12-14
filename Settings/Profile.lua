@@ -213,6 +213,9 @@ P.item = {
 	contacts = {
 		enable = true,
 		defaultPage = "ALTS",
+		sortMode = "DEFAULT",
+		sortModeSecondary = "NONE",
+		sortModeTertiary = "NONE",
 	},
 	delete = {
 		enable = true,

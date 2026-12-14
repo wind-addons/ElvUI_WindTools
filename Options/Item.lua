@@ -906,6 +906,23 @@ options.trade = {
 	},
 }
 
+local function GetContactsSortValues()
+	local values = {
+		FIRSTNAME = L["First Name"],
+		CLASS = L["Class"],
+		FACTION = L["Faction"],
+	}
+
+	-- WoW Forever characters have a first name and surname but no realm
+	if E.Forever then
+		values.LASTNAME = L["Last Name"]
+	else
+		values.REALM = L["Realm"]
+	end
+
+	return values
+end
+
 options.contacts = {
 	order = 6,
 	type = "group",
@@ -959,6 +976,42 @@ options.contacts = {
 				GUILD = L["Guild Members"],
 				FAVORITE = L["My Favorites"],
 			},
+		},
+		sortMode = {
+			order = 3.5,
+			type = "select",
+			name = L["Sort By"],
+			values = function()
+				local values = GetContactsSortValues()
+				values.DEFAULT = L["Default"]
+				return values
+			end,
+		},
+		sortModeSecondary = {
+			order = 3.6,
+			type = "select",
+			name = L["Then By"],
+			disabled = function()
+				return E.db.WT.item.contacts.sortMode == "DEFAULT"
+			end,
+			values = function()
+				local values = GetContactsSortValues()
+				values.NONE = L["None"]
+				return values
+			end,
+		},
+		sortModeTertiary = {
+			order = 3.7,
+			type = "select",
+			name = L["Then By"],
+			disabled = function()
+				return E.db.WT.item.contacts.sortMode == "DEFAULT" or E.db.WT.item.contacts.sortModeSecondary == "NONE"
+			end,
+			values = function()
+				local values = GetContactsSortValues()
+				values.NONE = L["None"]
+				return values
+			end,
 		},
 	},
 }

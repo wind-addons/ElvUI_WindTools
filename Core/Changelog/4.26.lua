@@ -1,22 +1,22 @@
 local W = unpack((select(2, ...))) ---@type WindTools
 
 W.Changelog[426] = {
-	RELEASE_DATE = "TBD",
+	RELEASE_DATE = "2026/12/30",
 	IMPORTANT = {
 		["zhCN"] = {
-			"最低支持的 ElvUI 版本提升到 16.02.",
+			"最低支持的 ElvUI 版本提升到 16.05.",
 		},
 		["zhTW"] = {
-			"最低支援的 ElvUI 版本提升到 16.02.",
+			"最低支援的 ElvUI 版本提升到 16.05.",
 		},
 		["enUS"] = {
-			"Minimum supported ElvUI version raised to 16.02.",
+			"Minimum supported ElvUI version raised to 16.05.",
 		},
 		["koKR"] = {
-			"최소 지원 ElvUI 버전이 16.02로 상향되었습니다.",
+			"최소 지원 ElvUI 버전이 16.05로 상향되었습니다.",
 		},
 		["ruRU"] = {
-			"Минимальная поддерживаемая версия ElvUI повышена до 16.02.",
+			"Минимальная поддерживаемая версия ElvUI повышена до 16.05.",
 		},
 	},
 	NEW = {
